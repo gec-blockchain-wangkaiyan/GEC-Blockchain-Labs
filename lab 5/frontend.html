@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cloud Casino DApp</title>
+</head>
+<body>
+    <h2>Casino Guess Game (1~10)</h2>
+    <input id="guessInput" type="number" min="1" max="10">
+    <button id="betBtn">Place Bet</button>
+    <div id="status"></div>
+
+    <script src="https://cdn.ethers.org/lib/ethers-6.7.0.umd.min.js"></script>
+    <script>
+        // Change this RPC to AWS or IBM Cloud endpoint
+        const RPC = "CLOUD_RPC_ENDPOINT";
+        const contractAddr = "DEPLOYED_CONTRACT_ADDRESS";
+        const abi = [
+            "function placeBet(uint guess) external payable",
+            "function getGameState() view returns (uint,uint,uint)"
+        ];
+
+        async function bet() {
+            const provider = new ethers.BrowserProvider(window.ethereum);
+            const signer = await provider.getSigner();
+            const contract = new ethers.Contract(contractAddr, abi, signer);
+            const guess = parseInt(document.getElementById("guessInput").value);
+            const tx = await contract.placeBet(guess, {value: ethers.parseEther("0.01")});
+            await tx.wait();
+            document.getElementById("status").innerText = "Bet submitted";
+        }
+        document.getElementById("betBtn").onclick = bet;
+    </script>
+</body>
+</html>
